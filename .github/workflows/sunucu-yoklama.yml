@@ -1,0 +1,26 @@
+# Supabase ücretsiz projeleri az kullanılınca durduruyor; o zaman uygulama
+# açılmıyor. Bu dosya sunucuya günde 4 kez küçük, sadece okuyan bir istek atar.
+# Sunucu yanıt vermezse GitHub e-posta ile haber verir.
+name: Sunucu yoklama
+
+on:
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  yokla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sunucuya sor
+        env:
+          URL: https://hlrfdnbmjczyndavxjmp.supabase.co
+          KEY: sb_publishable_7FbRzw7xaG4IMhMynND0Ww_alGMMWly
+        run: |
+          for tablo in groups tasks task_history; do
+            curl -sS --fail-with-body --retry 4 --retry-delay 20 --retry-all-errors \
+              -H "apikey: $KEY" "$URL/rest/v1/$tablo?select=id&limit=1"
+            echo " <- $tablo"
+          done
