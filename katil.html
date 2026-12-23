@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Whose Turn? · Şansına Bırak</title>
+<meta property="og:title" content="🎲 Whose Turn? · Şansına Bırak">
+<meta property="og:description" content="Grup daveti · Group invite">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#120b24;color:#fff;font:17px/1.5 system-ui,-apple-system,Roboto,sans-serif;padding:24px}
+main{width:100%;max-width:400px;text-align:center}
+.zar{font-size:72px;line-height:1}
+h1{font-size:27px;line-height:1.2;margin:14px 0 8px}
+p{color:#b9b0d0;margin:0 0 20px}
+.kod{direction:ltr;unicode-bidi:isolate;font:800 32px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;background:#211738;border:1px solid #43346b;border-radius:18px;padding:18px 8px;color:#ffd034;user-select:all}
+button,a.b{display:block;width:100%;border:0;border-radius:16px;padding:16px;margin-top:14px;font:800 18px/1.2 inherit;font-family:inherit;font-size:18px;font-weight:800;text-decoration:none;cursor:pointer}
+.ana{background:linear-gradient(90deg,#ff8a00,#ff2e88);color:#fff}
+.ikinci{background:#211738;color:#fff;border:1px solid #43346b}
+small{display:block;margin-top:18px;color:#9d93b8}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="zar" aria-hidden="true">🎲</div>
+ <h1 id="baslik"></h1>
+ <p id="metin"></p>
+ <div class="kod" id="kod" hidden></div>
+ <button class="ana" id="ac" hidden></button>
+ <button class="ikinci" id="kopya" hidden></button>
+ <a class="b ikinci" id="play" href="https://play.google.com/store/apps/details?id=com.vernushome.sansina_birak"></a>
+ <small id="not"></small>
+</main>
+<script>
+var Y={
+tr:['Gruba davetlisin!','Uygulamada aç; kod kendiliğinden gelir. Uygulama yoksa Google Play açılır.','Uygulamada aç','Kodu kopyala','Kopyalandı ✓','Google Play\'den indir','İndirdikten sonra bu bağlantıya bir daha dokun ya da uygulamada "Koda Katıl" → "Yapıştır"a bas.','Davet bağlantısı eksik','Arkadaşından bağlantıyı yeniden göndermesini iste.'],
+en:['You\'re invited to a group!','Open it in the app and the code fills in by itself. No app yet? Google Play opens.','Open in the app','Copy code','Copied ✓','Get it on Google Play','After installing, tap this link again, or tap "Join with Code" → "Paste" in the app.','This invite link is incomplete','Ask your friend to send the link again.'],
+ru:['Тебя приглашают в группу!','Открой в приложении, и код подставится сам. Если приложения нет, откроется Google Play.','Открыть в приложении','Скопировать код','Скопировано ✓','Скачать в Google Play','После установки нажми на эту ссылку ещё раз или в приложении: «Войти по коду» → «Вставить».','Ссылка неполная','Попроси друга отправить её ещё раз.'],
+ar:['أنت مدعو إلى مجموعة!','افتحه في التطبيق وسيظهر الرمز تلقائيًا. إن لم يكن التطبيق لديك فسيُفتح Google Play.','افتح في التطبيق','نسخ الرمز','تم النسخ ✓','حمّله من Google Play','بعد التثبيت اضغط على هذا الرابط مجددًا، أو اضغط في التطبيق "الانضمام برمز" ثم "لصق".','رابط الدعوة غير مكتمل','اطلب من صديقك إرسال الرابط مجددًا.'],
+de:['Du bist in eine Gruppe eingeladen!','Öffne die App, der Code ist dann schon eingetragen. Ohne App öffnet sich Google Play.','In der App öffnen','Code kopieren','Kopiert ✓','Bei Google Play laden','Tippe nach der Installation nochmal auf diesen Link oder in der App auf „Mit Code beitreten“ → „Einfügen“.','Der Link ist unvollständig','Bitte deinen Freund, ihn nochmal zu senden.'],
+az:['Qrupa dəvətlisən!','Tətbiqdə aç; kod özü gəlir. Tətbiq yoxdursa, Google Play açılır.','Tətbiqdə aç','Kodu kopyala','Kopyalandı ✓','Google Play-dən yüklə','Yüklədikdən sonra bu linkə bir də toxun və ya tətbiqdə "Kodla qoşul" → "Yapışdır"a bas.','Dəvət linki natamamdır','Dostundan linki yenidən göndərməsini istə.']
+};
+var $=function(i){return document.getElementById(i)},play=$('play').href;
+var dil='en';(navigator.languages||[navigator.language||'en']).some(function(l){l=l.slice(0,2).toLowerCase();if(Y[l]){dil=l;return true}});
+var y=Y[dil];document.documentElement.lang=dil;if(dil=='ar')document.documentElement.dir='rtl';
+function ciz(){
+ var h=location.hash.slice(1),k='';
+ if(/^([0-9a-f]{16}|[0-9a-f]{12})$/i.test(h))for(var i=0;i<h.length;i+=2)k+=String.fromCharCode(parseInt(h.substr(i,2),16));
+ if(!/^[A-Za-z2-9#@%&+=!?]+$/.test(k))k='';
+ $('baslik').textContent=k?y[0]:y[7];$('metin').textContent=k?y[1]:y[8];
+ $('kod').textContent=k;$('kod').hidden=$('kopya').hidden=!k;
+ $('ac').hidden=!k||!/Android/i.test(navigator.userAgent);
+ $('ac').textContent=y[2];$('kopya').textContent=y[3];$('play').textContent=y[5];$('not').textContent=k?y[6]:'';
+ function kopyala(){return navigator.clipboard?navigator.clipboard.writeText(k).then(function(){$('kopya').textContent=y[4]},function(){}):Promise.resolve()}
+ $('kopya').onclick=kopyala;$('play').onclick=function(){if(k)kopyala()};
+ $('ac').onclick=function(){
+  var git=function(){location.href='intent://katil/'+h+'#Intent;scheme=sansinabirak;package=com.vernushome.sansina_birak;S.browser_fallback_url='+encodeURIComponent(play)+';end'};
+  kopyala();git();
+ };
+}
+addEventListener('hashchange',ciz);ciz();
+</script>
+</body>
+</html>
